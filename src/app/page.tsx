@@ -8,6 +8,7 @@ import { colorPresets } from '@/lib/constants';
 import { colorToParam } from '@/lib/utils';
 import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import ColorWheelSelector from '@/components/ColorWheelSelector';
 
 export default function GradientGenerator() {
   const {
@@ -26,6 +27,7 @@ export default function GradientGenerator() {
   const [newColor, setNewColor] = useState('');
   const [apiLinkCopied, setApiLinkCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [colorMode, setColorMode] = useState<'free' | 'recommended'>('free');
 
   useEffect(() => {
     setMounted(true);
@@ -221,35 +223,86 @@ export default function GradientGenerator() {
                 </span>
               </div>
               
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {colors.map((color, index) => (
-                  <div key={index} className="flex items-center gap-3 group">
-                    <div className="relative flex-shrink-0">
-                       <Input
-                        type="color"
-                        value={color}
-                        onChange={(e) => handleColorChange(index, e.target.value)}
-                        className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 hover:border-primary transition-colors"
-                      />
-                    </div>
-                    <Input
-                      type="text"
-                      value={color.toUpperCase()}
-                      onChange={(e) => handleColorChange(index, e.target.value)}
-                      className="font-mono text-sm tracking-wider uppercase"
-                    />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => removeColor(index)}
-                      disabled={colors.length <= 1}
-                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              {/* Color Wheel Selector */}
+              <div className="space-y-4">
+                {/* Color Selection */}
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-medium text-muted-foreground">Color Selection</h3>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setColorMode('free')}
+                      className={cn(
+                        'px-4 py-2 rounded-full text-sm font-medium transition-all',
+                        colorMode === 'free'
+                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                      )}
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                      自由选择
+                    </button>
+                    <button
+                      onClick={() => setColorMode('recommended')}
+                      className={cn(
+                        'px-4 py-2 rounded-full text-sm font-medium transition-all',
+                        colorMode === 'recommended'
+                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                      )}
+                    >
+                      推荐选择
+                    </button>
                   </div>
-                ))}
+                </div>
+                
+                {/* Color Wheel */}
+                <ColorWheelSelector
+                  colors={colors}
+                  onColorsChange={setColors}
+                  mode={colorMode}
+                  onModeChange={setColorMode}
+                />
               </div>
+
+              {/* Color List */}
+              {colors.length > 0 && (
+                <div className="space-y-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                  {colors.map((color, index) => (
+                    <div key={index} className="flex items-center gap-3 group">
+                      <div className="relative flex-shrink-0">
+                         <Input
+                          type="color"
+                          value={color}
+                          onChange={(e) => {
+                            const newColors = [...colors];
+                            newColors[index] = e.target.value;
+                            setColors(newColors);
+                          }}
+                          className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 hover:border-primary transition-colors"
+                        />
+                      </div>
+                      <Input
+                        type="text"
+                        value={color.toUpperCase()}
+                        onChange={(e) => {
+                          const newColors = [...colors];
+                          newColors[index] = e.target.value;
+                          setColors(newColors);
+                        }}
+                        className="font-mono text-sm tracking-wider uppercase"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removeColor(index)}
+                        disabled={colors.length <= 1}
+                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
                {colors.length < 8 && (
                 <div className="flex items-center gap-3 pt-2">
